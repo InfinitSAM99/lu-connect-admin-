@@ -42,7 +42,7 @@ export default function Pricing() {
             updated_at: new Date().toISOString(),
           })
           .eq('plan_key', plan.plan_key);
-        
+
         if (error) throw error;
       }
       setMsg('Pricing updated successfully!');
@@ -72,7 +72,7 @@ export default function Pricing() {
     <div style={{ background: '#000', minHeight: '100vh', paddingBottom: 100, maxWidth: 900, margin: '0 auto' }}>
       <div style={{ padding: '24px 20px 20px' }}>
         <h1 style={{ color: '#fff', fontSize: 26, fontWeight: 900, margin: 0 }}>Pricing Settings</h1>
-        <p style={{ color: '#6d7382', fontSize: 13, marginTop: 6 }}>Set the price and duration for LU Pro plans. The app will update instantly.</p>
+        <p style={{ color: '#6d7382', fontSize: 13, marginTop: 6 }}>Set the price and duration for LU Pro plans.</p>
       </div>
 
       {msg && (
