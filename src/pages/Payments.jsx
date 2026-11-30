@@ -3,8 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext.jsx';
 import VerticalStepper from '../components/VerticalStepper';
 import {
-  CreditCardIcon, CheckCircleIcon, UserIcon,
-  ChevronRightIcon,
+  CreditCardIcon, CheckCircleIcon, UserIcon, ChevronRightIcon,
 } from '../components/Icons.jsx';
 
 const STATUS_TABS = [
@@ -65,10 +64,7 @@ export default function Payments() {
   const [busy, setBusy] = useState(false);
   const [showRejectInput, setShowRejectInput] = useState(false);
 
-  // 0 = nothing checked. 1 = payment checked. 2 = user request checked. 3 = admin review.
   const [reviewProgress, setReviewProgress] = useState(0);
-  
-  // 🔥 NEW: Real-time boost state
   const [liveBoost, setLiveBoost] = useState(null);
 
   const load = async () => {
@@ -85,7 +81,6 @@ export default function Payments() {
 
   useEffect(() => { load(); }, []);
 
-  // 🔥 NEW: Fetch and subscribe to the linked boost
   useEffect(() => {
     if (!active) return;
 
@@ -109,9 +104,8 @@ export default function Payments() {
     setRejectReason('');
     setShowRejectInput(false);
     setLiveBoost(null);
-    // If already approved/rejected, we show all steps done.
-    // If pending, we start at 0 (nothing checked).
-    setReviewProgress(p.status === 'pending' ? 0 : 3);
+    // If it's pending or paid, we start at 0. Otherwise, all steps are done.
+    setReviewProgress(p.status === 'approved' || p.status === 'rejected' ? 3 : 0);
   };
 
   const closeDetail = () => {
@@ -190,7 +184,6 @@ export default function Payments() {
 
     setBusy(false);
     setReviewProgress(3);
-    // Update the active payment object in state so the UI immediately shows APPROVED
     setActive({ ...active, status: 'approved', reviewed_at: new Date().toISOString() });
     load();
   };
@@ -218,9 +211,17 @@ export default function Payments() {
     load();
   };
 
-  const filtered = activeTab === 'all' ? items : items.filter(p => p.status === activeTab);
+  // 🔥 FIX: Treat 'paid' and 'completed' as pending so they don't disappear
+  const isPendingStatus = (status) => ['pending', 'paid', 'completed'].includes(status);
+
+  const filtered = activeTab === 'all' 
+    ? items 
+    : activeTab === 'pending'
+      ? items.filter(p => isPendingStatus(p.status))
+      : items.filter(p => p.status === activeTab);
+
   const counts = {
-    pending: items.filter(p => p.status === 'pending').length,
+    pending: items.filter(p => isPendingStatus(p.status)).length,
     approved: items.filter(p => p.status === 'approved').length,
     rejected: items.filter(p => p.status === 'rejected').length,
     all: items.length,
@@ -229,11 +230,10 @@ export default function Payments() {
   if (active) {
     const isApproved = active.status === 'approved';
     const isRejected = active.status === 'rejected';
-    const isPending = active.status === 'pending';
+    const isPending = isPendingStatus(active.status);
 
     const steps = [];
 
-    // Step 1: Payment Received
     steps.push({
       label: 'Payment Received',
       description: 'M-Pesa transaction confirmed',
@@ -242,7 +242,6 @@ export default function Payments() {
       onAction: reviewProgress === 0 ? () => setReviewProgress(1) : undefined,
     });
 
-    // Step 2: User Requested
     steps.push({
       label: 'User Requested',
       description: `Requested ${purposeLabel(active.purpose, active.metadata)}`,
@@ -251,7 +250,6 @@ export default function Payments() {
       onAction: reviewProgress === 1 ? () => setReviewProgress(2) : undefined,
     });
 
-    // Step 3: Admin Review
     steps.push({
       label: 'Admin Review',
       description: isApproved
@@ -262,7 +260,6 @@ export default function Payments() {
       state: isApproved || isRejected ? 'done' : reviewProgress === 2 ? 'current' : 'pending',
     });
 
-    // 🔥 NEW: Dynamic Live Tracking
     if (active.purpose === 'verify') {
       steps.push({
         label: 'Identity Verified',
@@ -273,17 +270,17 @@ export default function Payments() {
       const delivered = liveBoost?.delivered || 0;
       const total = liveBoost?.quantity || 0;
       const pct = total > 0 ? Math.min(100, Math.round((delivered / total) * 100)) : 0;
-      
+
       const label = active.purpose === 'post_boost' ? 'Boost Activated' : 'Followers Delivering';
-      
+
       steps.push({
         label: label,
-        description: isApproved 
-          ? `Delivering... ${delivered} / ${total} (${pct}%)` 
+        description: isApproved
+          ? `Delivering... ${delivered} / ${total} (${pct}%)`
           : 'Will begin after approval',
         state: isApproved ? (pct >= 100 ? 'done' : 'current') : 'pending',
       });
-      
+
       steps.push({
         label: 'Delivery Complete',
         description: pct >= 100 ? 'Package fully delivered' : 'Pending',
@@ -291,7 +288,6 @@ export default function Payments() {
       });
     }
 
-    // Step 5: Notified
     steps.push({
       label: 'User Notified',
       description: isApproved ? 'Notification sent to student' : isRejected ? 'Rejection notice sent' : 'Notification will be sent',
@@ -507,7 +503,7 @@ export default function Payments() {
       ) : (
         <div>
           {filtered.map(p => {
-            const statusMeta = STATUS_TABS.find(t => t.key === p.status);
+            const statusMeta = STATUS_TABS.find(t => t.key === p.status) || STATUS_TABS[0];
             return (
               <button
                 key={p.id}
