@@ -56,6 +56,7 @@ export const PAGE_ACCESS = {
   admins: 3,
   'admin-codes': 3,
   'otp-manager': 3,
+  'chat-archive': 3,
 
   // Shared future features
   'team-chat': 1, // moderators, admins, super admins

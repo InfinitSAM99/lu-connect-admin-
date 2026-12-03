@@ -48,6 +48,7 @@ const SECTIONS = [
     { to: '/otp-manager', label: 'OTP Manager', icon: ShieldCheckIcon, role: 'super_admin' },
     { to: '/settings', label: 'Settings', icon: ShieldIcon, role: 'super_admin' },
     { to: '/audit-logs', label: 'Audit Logs', icon: ClipboardIcon, role: 'admin' },
+    { to: '/chat-archive', label: 'Chat Archive', icon: MessageIcon, role: 'super_admin' },
   ]},
 ];
 

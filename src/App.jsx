@@ -37,6 +37,7 @@ import Pricing from './pages/Pricing.jsx';
 import Banned from './pages/Banned.jsx';
 import NotAuthorized from './pages/NotAuthorized.jsx';
 import MessagesList from './pages/MessagesList.jsx';
+import ChatArchive from './pages/ChatArchive.jsx';
 import TeamChat from './pages/TeamChat.jsx';
 
 function AdminGuard({ children }) {
@@ -95,6 +96,7 @@ function AdminRoutes() {
         <Route path="admins" element={<RoleGuard routePath="admins"><Admins /></RoleGuard>} />
         <Route path="admin-codes" element={<RoleGuard routePath="admin-codes"><AdminCodes /></RoleGuard>} />
         <Route path="otp-manager" element={<RoleGuard routePath="otp-manager"><OtpManager /></RoleGuard>} />
+          <Route path="chat-archive" element={<RoleGuard routePath="chat-archive"><ChatArchive /></RoleGuard>} />
       </Route>
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
